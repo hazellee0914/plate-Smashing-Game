@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>접시깨기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- 상단: 점수·시간·콤보 -->
+      <header class="hud" aria-label="게임 현황">
+        <div class="hud-item">
+          <span class="hud-label">점수</span>
+          <span class="hud-value" id="scoreVal">0</span>
+        </div>
+        <div class="hud-item hud-time" id="timeBox">
+          <span class="hud-label">남은 시간</span>
+          <span class="hud-value" id="timeVal">30</span>
+        </div>
+        <div class="hud-item right">
+          <span class="hud-label">콤보</span>
+          <span class="hud-value" id="comboVal">0</span>
+        </div>
+      </header>
+      <div class="timebar" aria-hidden="true">
+        <div class="timebar-fill" id="timeFill"></div>
+      </div>
+
+      <!-- 본문: 게임 화면 -->
+      <main class="stage" id="stage">
+        <canvas
+          id="game"
+          aria-label="접시깨기 게임 화면. 벽을 누르면 접시가 날아가 깨집니다."
+        ></canvas>
+        <button
+          class="sound-btn"
+          id="soundBtn"
+          type="button"
+          aria-label="소리 끄기"
+        >
+          🔊
+        </button>
+        <div class="frenzy-banner" id="frenzyBanner" aria-hidden="true">
+          폭주 모드! 점수 2배
+        </div>
+
+        <div class="overlay" id="startOverlay">
+          <div class="card">
+            <svg class="plate-art" viewBox="0 0 120 120" aria-hidden="true">
+              <circle
+                cx="60"
+                cy="60"
+                r="54"
+                fill="#ffffff"
+                stroke="#e4d8c8"
+                stroke-width="2"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="44"
+                fill="none"
+                stroke="#2f6fed"
+                stroke-width="5"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="30"
+                fill="#fdf6ea"
+                stroke="#eadfc9"
+                stroke-width="2"
+              />
+              <path
+                d="M60 60 L38 34 L46 30 L52 44 L74 26"
+                fill="none"
+                stroke="#3a2e22"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+              <path
+                d="M60 60 L84 74 L76 80 L70 68 L88 92"
+                fill="none"
+                stroke="#3a2e22"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+              <path
+                d="M60 60 L44 88 L52 92 L56 78"
+                fill="none"
+                stroke="#3a2e22"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+              <text
+                x="60"
+                y="67"
+                text-anchor="middle"
+                font-family="'Black Han Sans',sans-serif"
+                font-size="19"
+                fill="#2b2118"
+              >
+                야근
+              </text>
+            </svg>
+            <h1>접시깨기</h1>
+            <p class="tagline">오늘 스트레스, 벽에 던져 쨍그랑 깨버리세요.</p>
+            <ul class="how">
+              <li>
+                <span class="dot">1</span
+                ><span
+                  ><b>벽을 탭</b>하면 접시가 날아가 깨져요. 아래에서
+                  <b>위로 휙</b> 던져도 돼요.</span
+                >
+              </li>
+              <li>
+                <span class="dot">2</span
+                ><span
+                  >30초 동안 최대한 많이! 빠르게 연달아 깨면
+                  <b>콤보 보너스</b>가 붙어요.</span
+                >
+              </li>
+              <li>
+                <span class="dot">3</span
+                ><span
+                  ><b class="gold">황금접시 30점</b>, 왕접시 20점. 마지막 5초는
+                  <b>폭주 모드, 점수 2배</b>!</span
+                >
+              </li>
+            </ul>
+            <button class="start-btn" id="startBtn" type="button">
+              던지기 시작
+            </button>
+          </div>
+        </div>
+
+        <div class="overlay" id="endOverlay" hidden>
+          <div class="card">
+            <p class="tagline" style="margin-bottom: 0">스트레스 박살 완료</p>
+            <div class="result-score" id="finalScore">0점</div>
+            <p class="result-grade" id="finalGrade"></p>
+            <div class="result-stats">
+              <div>
+                <span class="num" id="statBroken">0</span
+                ><span class="lbl">깬 접시</span>
+              </div>
+              <div>
+                <span class="num" id="statCombo">0</span
+                ><span class="lbl">최대 콤보</span>
+              </div>
+              <div>
+                <span class="num" id="statGold">0</span
+                ><span class="lbl">황금접시</span>
+              </div>
+            </div>
+            <p class="best-line" id="bestLine"></p>
+            <button class="start-btn" id="againBtn" type="button">
+              한 번 더 던지기
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- 하단: 조작 안내 -->
+      <footer class="foot">
+        <span
+          >벽 탭 = 던지기 · 아래에서 위로 휙 = 던지기 · 스페이스바도 돼요</span
+        >
+        <span class="brand">버티는 하루</span>
+      </footer>
+    </div>
+  </body>
+</html>
